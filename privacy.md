@@ -17,7 +17,7 @@ Uses Chrome's `storage` API only to save a boolean preference (verified tweets h
 ## Permissions
 
 - `storage`: the on/off preference above.
-- The content script runs only on `x.com` and `twitter.com` pages. The extension requests no host permissions, so it cannot make requests to those or any other sites.
+- The content script runs only on `x.com` and `twitter.com` pages. The extension requests no host permissions, and its scripts make no network requests.
 
 ## Third Parties
 
