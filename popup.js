@@ -22,7 +22,6 @@ toggle.addEventListener('change', () => {
       toggle.checked = !xbvDisabled;
       return;
     }
-    status.textContent = xbvDisabled ? 'Disabled' : 'Enabled';
-    status.className = 'status' + (xbvDisabled ? '' : ' on');
+    updateUI(xbvDisabled);
   });
 });

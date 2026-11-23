@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fake X timeline (test fixture)</title>
+</head>
+<body>
+  <!--
+    A tiny stand-in for X's markup: posts are article[data-testid="tweet"], the
+    author line is [data-testid="User-Name"], a verified badge is
+    svg[data-testid="icon-verified"] and a quoted post is a div[role="link"] card.
+    data-case marks the element each test looks at.
+  -->
+  <main>
+    <section aria-label="Timeline" id="timeline">
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="verified-author">
+          <div data-testid="User-Name"><a role="link" href="/vip">VIP</a><svg data-testid="icon-verified"></svg><a role="link" href="/vip">@vip</a></div>
+          <div data-testid="tweetText">Verified post</div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="plain">
+          <div data-testid="User-Name"><a role="link" href="/someone">Someone</a></div>
+          <div data-testid="tweetText">Plain post</div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="quote-of-verified">
+          <div data-testid="User-Name"><a role="link" href="/someone">Someone</a></div>
+          <div data-testid="tweetText">Look at this</div>
+          <div role="link" tabindex="0" data-case="quoted-card">
+            <div data-testid="User-Name"><span>VIP</span><svg data-testid="icon-verified"></svg></div>
+            <div>Quoted verified post</div>
+          </div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="verified-quoting-plain">
+          <div data-testid="User-Name"><a role="link" href="/vip">VIP</a><svg data-testid="icon-verified"></svg></div>
+          <div role="link" tabindex="0">
+            <div data-testid="User-Name"><span>Someone</span></div>
+            <div>Quoted plain post</div>
+          </div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="repost-of-verified">
+          <span data-testid="socialContext">Someone reposted</span>
+          <div data-testid="User-Name"><a role="link" href="/vip">VIP</a><svg data-testid="icon-verified"></svg></div>
+          <div data-testid="tweetText">Reposted verified post</div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="reply-by-verified">
+          <div data-testid="User-Name"><a role="link" href="/vip">VIP</a><svg data-testid="icon-verified"></svg></div>
+          <div>Replying to @someone</div>
+          <div data-testid="tweetText">Verified reply</div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="reply-by-plain">
+          <div data-testid="User-Name"><a role="link" href="/other">Other</a></div>
+          <div data-testid="tweetText">Plain reply</div>
+        </article>
+      </div>
+      <div data-testid="cellInnerDiv">
+        <article data-testid="tweet" data-case="badge-outside-name">
+          <div><span>Unknown layout</span><svg data-testid="icon-verified"></svg></div>
+          <div data-testid="tweetText">Badge outside the author line</div>
+        </article>
+      </div>
+    </section>
+    <aside aria-label="Who to follow">
+      <div data-testid="UserCell" data-case="user-cell"><span>VIP</span><svg data-testid="icon-verified"></svg></div>
+    </aside>
+  </main>
+  <script>
+    let next = 0;
+    function cell(verified) {
+      next += 1;
+      const badge = verified ? '<svg data-testid="icon-verified"></svg>' : '';
+      const div = document.createElement('div');
+      div.setAttribute('data-testid', 'cellInnerDiv');
+      div.innerHTML =
+        `<article data-testid="tweet" data-gen="${verified ? 'verified' : 'plain'}">` +
+        `<div data-testid="User-Name"><a role="link" href="/u${next}">User ${next}</a>${badge}</div>` +
+        `<div data-testid="tweetText">Generated post ${next}</div></article>`;
+      return div;
+    }
+    // Infinite scroll: append posts in chunks, like X does while you scroll.
+    window.addTweets = (count, chunk = 50) => new Promise((resolve) => {
+      const timeline = document.getElementById('timeline');
+      let added = 0;
+      (function step() {
+        for (let i = 0; i < chunk && added < count; i++, added++) {
+          timeline.appendChild(cell(added % 2 === 0));
+        }
+        if (added < count) setTimeout(step, 5);
+        else resolve();
+      })();
+    });
+    // X reuses DOM nodes: turn a hidden verified post into a plain one in place.
+    window.recycleVerifiedPost = () => {
+      const article = document.querySelector('[data-case="verified-author"]');
+      article.querySelector('[data-testid="User-Name"]').innerHTML = '<a role="link" href="/plain">Plain now</a>';
+    };
+  </script>
+</body>
+</html>

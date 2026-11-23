@@ -1,6 +1,6 @@
 # Privacy Policy for X Blind Verified
 
-**Last updated: May 2026**
+**Last updated: November 2026**
 
 ## Data Collection
 
@@ -13,6 +13,11 @@ The extension operates entirely within the user's browser. It reads the DOM of p
 ## Data Storage
 
 Uses Chrome's `storage` API only to save a boolean preference (verified tweets hidden or shown). Stored locally, never transmitted.
+
+## Permissions
+
+- `storage`: the on/off preference above.
+- The content script runs only on `x.com` and `twitter.com` pages. The extension requests no host permissions, so it cannot make requests to those or any other sites.
 
 ## Third Parties
 
